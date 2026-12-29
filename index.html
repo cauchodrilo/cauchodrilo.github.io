@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAUCHODRILO</title>
+<meta name="description" content="Página de descarga de CAUCHODRILO. Se abre con la clave que le dieron.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="CAUCHODRILO, su asistente personal de IA">
+<meta property="og:description" content="Ábralo con la clave que le dieron.">
+<meta property="og:image" content="https://cauchodrilo.github.io/img/portada.jpg">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="img/logo.svg">
+<style>
+:root { color-scheme: dark; --titulos: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #05070c; color: #f3f6fc; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, "Ubuntu", "Cantarell", sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; overflow-x: clip; }
+main { width: min(430px, 100% - 40px); margin-inline: auto; padding-block: 32px; }
+.marca { display: flex; align-items: center; gap: 12px; font: 600 21px/1 var(--titulos); letter-spacing: .02em; margin-bottom: 40px; }
+.marca img { width: 38px; height: 38px; }
+h1 { font: 600 clamp(34px, 4.2vw, 50px)/1.06 var(--titulos); margin: 0 0 14px; text-wrap: balance; }
+p { margin: 0; color: #a7b3c8; text-wrap: pretty; }
+form { margin-top: 30px; }
+label { display: block; font: 600 17px/1.3 var(--titulos); margin-bottom: 8px; }
+.campo { display: flex; border: 1px solid #56647f; border-radius: 12px; background: #0e121b; }
+.campo:focus-within { border-color: #25d5f0; box-shadow: 0 0 0 1px #25d5f0; }
+input { flex: 1; background: none; border: 0; outline: 0; color: inherit; font: inherit; font-size: 19px; padding: 14px 16px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+.ver { background: none; color: #8fb6ff; padding: 0 16px; border-radius: 12px; }
+.entrar { width: 100%; margin-top: 16px; padding: 15px 20px; border-radius: 12px; background: #2f6bf0; color: #fff; font: 600 20px/1.2 var(--titulos); }
+.entrar:hover { background: #3b7bff; } .entrar:disabled { opacity: .65; cursor: progress; }
+:focus-visible { outline: 3px solid #25d5f0; outline-offset: 3px; } input:focus-visible { outline: 0; }
+#mal { color: #ffbe5c; margin-top: 12px; min-height: 1.6em; }
+.croc { width: 100%; height: 100vh; height: 100dvh; object-fit: contain; object-position: center; display: block; }
+@media (max-width: 860px) {
+  body { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .croc { grid-row: 1; height: auto; max-height: 34vh; } main { padding-top: 8px; } .marca { margin-bottom: 24px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="marca"><img src="img/logo.svg" alt="">CAUCHODRILO</div>
+  <h1>Escriba la clave para entrar</h1>
+  <p>Es la que le dio quien le mandó este enlace. Adentro lo descarga para su computador.</p>
+  <form id="f">
+    <label for="clave">Clave</label>
+    <div class="campo"><input id="clave" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="mal" autofocus><button class="ver" id="ver" type="button" aria-pressed="false">Ver</button></div>
+    <button class="entrar" id="entrar">Entrar</button>
+    <p id="mal" role="status"></p>
+  </form>
+  <noscript><p>Para abrir esta página, active JavaScript en su navegador.</p></noscript>
+</main>
+<img class="croc" src="img/portada.webp" width="1200" height="707" alt="">
+<script>
+(() => {
+  // La clave no viaja a ningún lado: aquí mismo se convierte en la llave que descifra la página y los instaladores.
+  const P = {"pagina": "pagina-b037e9dbfa4e.bin", "iv": "f85e4a6edfde2cf7ec434d93f790b6ae", "sal": "b037e9dbfa4e66ff2ab7750793e634ac", "vueltas": 600000}, $ = (s) => document.querySelector(s);
+  const bytes = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16)), hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  let datos = null;
+  const abre = async (llave) => {
+    if (!datos) { const r = await fetch(P.pagina); if (!r.ok) throw new Error("red"); datos = await r.arrayBuffer(); }
+    const k = await crypto.subtle.importKey("raw", bytes(llave), "AES-CBC", false, ["decrypt"]);
+    let t = ""; try { t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-CBC", iv: bytes(P.iv) }, k, datos)); } catch { /* clave equivocada */ }
+    if (!t.startsWith("<!DOCTYPE html>")) return false;
+    window.llavePagina = llave;                                   // con ella la página de adentro descifra lo que se descargue
+    try { sessionStorage.setItem("llave_" + P.sal, llave); } catch { /* sin memoria: la pedirá otra vez */ }
+    document.open(); document.write(t); document.close();
+    return true;
+  };
+  const deriva = async (clave) => hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: bytes(P.sal), iterations: P.vueltas }, await crypto.subtle.importKey("raw", new TextEncoder().encode(clave.trim().normalize("NFC")), "PBKDF2", false, ["deriveBits"]), 256));
+  const ocupado = (si) => { $("#entrar").disabled = si; $("#entrar").textContent = si ? "Abriendo…" : "Entrar"; };
+  $("#ver").addEventListener("click", () => { const i = $("#clave"), v = i.type === "password"; i.type = v ? "text" : "password"; $("#ver").textContent = v ? "Ocultar" : "Ver"; $("#ver").setAttribute("aria-pressed", v); i.focus(); });
+  $("#f").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (!$("#clave").value.trim()) { $("#mal").textContent = "Escriba la clave."; return; }
+    $("#mal").textContent = ""; ocupado(true);
+    try { if (await abre(await deriva($("#clave").value))) return; $("#mal").textContent = "Esa clave no es. Escríbala tal como se la dieron, con mayúsculas, números y signos."; $("#clave").select(); }
+    catch { $("#mal").textContent = "No se pudo cargar la página. Revise su internet y vuelva a intentarlo."; }
+    ocupado(false);
+  });
+  let antes = null; try { antes = sessionStorage.getItem("llave_" + P.sal); } catch { /* nada guardado */ }
+  if (antes) { ocupado(true); abre(antes).catch(() => false).then((ok) => { if (!ok) ocupado(false); }); }
+})();
+</script>
+</body>
+</html>
