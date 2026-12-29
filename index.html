@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 <script>
 (() => {
   // La clave no viaja a ningún lado: aquí mismo se convierte en la llave que descifra la página y los instaladores.
-  const P = {"pagina": "pagina-b037e9dbfa4e.bin", "iv": "f85e4a6edfde2cf7ec434d93f790b6ae", "sal": "b037e9dbfa4e66ff2ab7750793e634ac", "vueltas": 600000}, $ = (s) => document.querySelector(s);
+  const P = {"pagina": "pagina-526f1847cf2c.bin", "iv": "3bfa47599babca9bd3d1105c54d447aa", "sal": "526f1847cf2cbdee7e2817304d0c11e4", "vueltas": 600000}, $ = (s) => document.querySelector(s);
   const bytes = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16)), hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
   let datos = null;
   const abre = async (llave) => {
